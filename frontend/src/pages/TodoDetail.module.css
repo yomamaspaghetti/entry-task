@@ -1,0 +1,17 @@
+.description {
+  margin-bottom: 24px;
+  font-size: var(--font-sizes-text-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  color: var(--colors-text-tertiary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
