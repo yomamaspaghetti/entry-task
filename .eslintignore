@@ -50,3 +50,5 @@ Thumbs.db
 *.generated.stories.tsx
 
 prototype
+
+frontend/src/api/generated
