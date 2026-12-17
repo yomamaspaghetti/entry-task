@@ -1,0 +1,6 @@
+/* Rendered above App's page, so it carries the page's side padding itself. */
+.failed {
+  max-width: 472px;
+  margin: 40px auto 0;
+  padding: 0 16px;
+}
