@@ -18,7 +18,7 @@ Build exactly what's listed — nothing more. No extra features, no
 over-engineering. We grade quality, not quantity: show us the best code you
 can write.
 
-![Zentask](./src/assets/readme/banner.png)
+![Zentask](./frontend/src/assets/readme/banner.png)
 
 ## Backend
 
@@ -63,7 +63,7 @@ Build it against your own API, matching the prototype in `prototype/index.html`.
 
 #### Tooling
 
-- Design tokens (colors, typography) live in `src/theme/tokens.ts` — wire them into any styling solution you like
+- Design tokens (colors, typography) live in `frontend/src/theme/tokens.ts` — wire them into any styling solution you like
 - For unit testing, [Jest](https://jestjs.io/) is already installed
 - Use our prettier, eslint, and typescript config for static testing
   `npm run lint`, `npm run format:check`, `npm run typecheck`
