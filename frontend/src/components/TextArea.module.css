@@ -1,0 +1,28 @@
+.field {
+  composes: field from './TextField.module.css';
+}
+
+.invalid {
+  composes: invalid from './TextField.module.css';
+}
+
+.label {
+  composes: label from './TextField.module.css';
+}
+
+.box {
+  composes: box from './TextField.module.css';
+}
+
+.input {
+  composes: input from './TextField.module.css';
+  min-height: 96px;
+  color: var(--colors-text-primary);
+  font: inherit;
+  font-size: var(--font-sizes-text-small);
+  resize: vertical;
+}
+
+.error {
+  composes: error from './TextField.module.css';
+}
