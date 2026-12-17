@@ -1,0 +1,93 @@
+.quickActions {
+  flex: none;
+}
+
+.button {
+  /* Positioned, so it stays clickable above a link stretched over its row. */
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.button:hover:enabled,
+.button[aria-expanded='true'] {
+  background: var(--colors-fill-gray);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--colors-border-brand);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.icon {
+  /* As wide as the prototype's 18px ⋮ glyph; the icon's empty sides fall outside the box. */
+  width: 7px;
+  height: 18px;
+  background: var(--colors-text-secondary);
+  mask: url('../assets/icons/icon-more.svg') center / 18px no-repeat;
+}
+
+.menu {
+  position: absolute;
+  top: 36px;
+  right: 0;
+  z-index: 5;
+  min-width: 150px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--colors-fill-white);
+  box-shadow: 0 4px 16px rgba(0, 17, 65, 0.18);
+  transform-origin: top right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu {
+    animation: menu-open 0.12s ease-out;
+  }
+}
+
+@keyframes menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--colors-text-primary);
+  font-size: var(--font-sizes-text-small);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--colors-fill-gray);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--colors-border-brand);
+  outline-offset: -2px;
+}
+
+.danger {
+  color: var(--colors-text-danger);
+}

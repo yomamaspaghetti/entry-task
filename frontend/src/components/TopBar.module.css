@@ -1,0 +1,118 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 0;
+}
+
+.logo {
+  display: block;
+  flex: none;
+  height: 28px;
+  width: auto;
+}
+
+.account {
+  position: relative;
+  min-width: 0;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* The padding gives the hover fill room; the margin cancels it to keep the prototype's layout. */
+  margin: -4px -8px -4px 0;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: var(--radii-button);
+  background: none;
+  color: var(--colors-text-primary);
+  font-size: var(--font-sizes-text-small);
+  font-weight: var(--font-weights-text-alternative);
+  text-align: right;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.user:hover,
+.user[aria-expanded='true'] {
+  background: var(--colors-fill-gray-hover);
+}
+
+.user:focus-visible {
+  outline: 2px solid var(--colors-border-brand);
+  outline-offset: 2px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c99a6b, #7a5233);
+  color: var(--colors-text-white);
+  font-size: 11px;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
+  min-width: 150px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--colors-fill-white);
+  box-shadow: 0 4px 16px rgba(0, 17, 65, 0.18);
+  transform-origin: top right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu {
+    animation: menu-open 0.12s ease-out;
+  }
+}
+
+@keyframes menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--colors-text-primary);
+  font-size: var(--font-sizes-text-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover:enabled,
+.item:focus-visible {
+  background: var(--colors-fill-gray);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--colors-border-brand);
+  outline-offset: -2px;
+}
+
+.item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
