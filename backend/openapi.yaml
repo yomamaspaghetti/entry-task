@@ -1,0 +1,449 @@
+openapi: 3.1.0
+info:
+  title: Zentask API
+  version: 1.0.0
+  description: |
+    JSON API of the Zentask todo app. Every path is under `/api`.
+
+    Authentication is cookie based. Registering or logging in sets the
+    `zentask-session` cookie, which lasts 7 days from the last request.
+
+    Every request that changes data (`POST`, `PATCH`, `DELETE`) must send the
+    `X-XSRF-TOKEN` header with the value of the `XSRF-TOKEN` cookie. Every
+    response of an `/api` route sets that cookie, so a first `GET /api/auth/me` provides
+    it. A missing or wrong token answers 403.
+
+    Every error answers `{"errors": [{"message": "...", "field": "...", "rule": "..."}]}`;
+    `field` and `rule` are present only for validation errors.
+servers:
+  - url: http://localhost:4000
+    description: The backend started by `docker compose up`
+  - url: http://localhost:5173
+    description: The Vite dev server, which proxies `/api` to the backend
+tags:
+  - name: Auth
+  - name: Todos
+security:
+  - sessionCookie: []
+paths:
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      operationId: getCurrentUser
+      summary: The signed-in user
+      responses:
+        '200':
+          description: The signed-in user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      summary: Create an account and sign in
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: The account was created and the session cookie is set.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/UnreadableBody'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Sign in
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: The session cookie is set.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: >-
+            The username or the password is wrong, with the same answer
+            whichever part was wrong, or the body is not valid JSON.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errors'
+              example:
+                errors:
+                  - message: Invalid username or password
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Sign out
+      description: Ends the session on the server. It also answers 204 when nobody is signed in.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      responses:
+        '204':
+          description: Signed out.
+        '400':
+          $ref: '#/components/responses/UnreadableBody'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/todos:
+    get:
+      tags: [Todos]
+      operationId: listTodos
+      summary: The signed-in user's todos, oldest first
+      responses:
+        '200':
+          description: The todos, completed and open.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Todos]
+      operationId: createTodo
+      summary: Create a todo
+      description: >-
+        The todo gets the user's next key: one past the highest the user has
+        had, deleted todos included, so a key is never reused.
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTodoRequest'
+      responses:
+        '201':
+          description: The todo was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          $ref: '#/components/responses/UnreadableBody'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/todos/{key}:
+    parameters:
+      - $ref: '#/components/parameters/TodoKey'
+    get:
+      tags: [Todos]
+      operationId: getTodo
+      summary: One todo
+      responses:
+        '200':
+          description: The todo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/TodoNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags: [Todos]
+      operationId: updateTodo
+      summary: Change a todo
+      description: >-
+        Sets the fields it carries and leaves the others as they are, so
+        repeating a request gives the same result. A body with no known field
+        returns the todo unchanged.
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTodoRequest'
+      responses:
+        '200':
+          description: The todo after the change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          $ref: '#/components/responses/UnreadableBody'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '404':
+          $ref: '#/components/responses/TodoNotFound'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Todos]
+      operationId: deleteTodo
+      summary: Delete a todo
+      description: The todo's key is never given to another todo.
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      responses:
+        '204':
+          description: The todo was deleted.
+        '400':
+          $ref: '#/components/responses/UnreadableBody'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '404':
+          $ref: '#/components/responses/TodoNotFound'
+        '413':
+          $ref: '#/components/responses/BodyTooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: zentask-session
+      description: Set by register and login; ended by logout.
+  parameters:
+    XsrfToken:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      description: The value of the `XSRF-TOKEN` cookie.
+      schema:
+        type: string
+    TodoKey:
+      name: key
+      in: path
+      required: true
+      description: The todo's key, such as `ZEN00001`.
+      schema:
+        type: string
+  responses:
+    UnreadableBody:
+      description: >-
+        The body is sent as JSON but is not valid JSON. A route that takes no
+        body answers this too when it is sent one.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+          example:
+            errors:
+              - message: Unexpected end of JSON input
+    BodyTooLarge:
+      description: The JSON body is over 1 MB.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+          example:
+            errors:
+              - message: request entity too large
+    Unauthorized:
+      description: Nobody is signed in.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+          example:
+            errors:
+              - message: Unauthorized access
+    CsrfRejected:
+      description: The `X-XSRF-TOKEN` header is missing or wrong.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+    ValidationFailed:
+      description: The input is invalid. There is one entry per failing field.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+          example:
+            errors:
+              - message: The title field must have at least 1 characters
+                field: title
+                rule: minLength
+    TodoNotFound:
+      description: No todo with this key belongs to the signed-in user.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+          example:
+            errors:
+              - message: Todo not found
+    ServerError:
+      description: Something went wrong. The message is generic and carries no detail.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Errors'
+          example:
+            errors:
+              - message: Something went wrong
+  schemas:
+    User:
+      type: object
+      required: [username]
+      properties:
+        username:
+          type: string
+          example: alice
+    RegisterRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 32
+          pattern: '^[A-Za-z0-9._-]+$'
+          description: Trimmed and kept as typed. It must be unused, whatever its letter case.
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Not trimmed.
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    Todo:
+      type: object
+      required: [key, title, description, completed, createdAt, updatedAt]
+      properties:
+        key:
+          type: string
+          example: ZEN00001
+        title:
+          type: string
+        description:
+          type: string
+          description: The empty string when there is none.
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+          description: ISO 8601, UTC.
+        updatedAt:
+          type: string
+          format: date-time
+          description: ISO 8601, UTC.
+    CreateTodoRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Trimmed first. Must not contain U+0000 (NUL).
+        description:
+          type: [string, 'null']
+          maxLength: 5000
+          description: Trimmed first. Must not contain U+0000 (NUL). Empty or null means none.
+    UpdateTodoRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Trimmed first. Must not contain U+0000 (NUL).
+        description:
+          type: [string, 'null']
+          maxLength: 5000
+          description: Trimmed first. Must not contain U+0000 (NUL). Empty or null clears it.
+        completed:
+          type: boolean
+    Errors:
+      type: object
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          items:
+            type: object
+            required: [message]
+            properties:
+              message:
+                type: string
+              field:
+                type: string
+              rule:
+                type: string
