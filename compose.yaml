@@ -1,0 +1,43 @@
+# Local development only: the passwords and APP_KEY below are not secrets.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: zentask
+      POSTGRES_PASSWORD: zentask-local-only
+      POSTGRES_DB: zentask
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./docker/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      # Over TCP, not the socket: on a fresh volume the image first runs a socket-only server for its init scripts, which the backend cannot reach.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U zentask -d zentask']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4000
+      LOG_LEVEL: info
+      APP_NAME: zentask
+      APP_KEY: local-only-key-replace-in-any-deploy
+      COOKIE_SECURE: 'false'
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: zentask
+      DB_PASSWORD: zentask-local-only
+      DB_DATABASE: zentask
+    ports:
+      - '4000:4000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
