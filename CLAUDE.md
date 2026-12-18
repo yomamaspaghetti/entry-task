@@ -12,7 +12,7 @@ submission checklist, which must stay true.
 
 The frontend lives in `frontend/`, an npm workspace of the root package; the
 root's scripts run it, so every command below runs from the root. The backend
-lives in `backend/`, an AdonisJS 7 app on Node 24 with its own
+lives in `backend/`, an AdonisJS 7 app on Node 26 with its own
 `package-lock.json`; it is not a workspace. `compose.yaml` runs it beside
 Postgres.
 
@@ -106,8 +106,8 @@ AGENTS.md lists the everyday ones. Also:
   `frontend/src/`, mapped in `frontend/tsconfig.json`,
   `frontend/vite.config.ts` and `frontend/jest.config.js`. In the backend
   `@/` is `backend/`: Node refuses `@/` in `package.json` `imports`, so
-  `backend/bin/alias_hook.js` resolves it, registered in each `bin/*.ts`
-  entry before its first `@/` import.
+  `backend/bin/alias_hook.js` resolves it; each `bin/*.ts` entry imports
+  that file before its first `@/` import.
 - `frontend/jest.config.js` maps only `@/`: a test that imports a CSS
   Module or an `.svg` file fails until it gets a stub mapping.
 - Jest compiles with Babel, which strips types without checking them; only

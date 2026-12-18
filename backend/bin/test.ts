@@ -1,11 +1,10 @@
 process.env.NODE_ENV = 'test';
 
-import {register} from 'node:module';
 import 'reflect-metadata';
 import {Ignitor, prettyPrintError} from '@adonisjs/core/ignitor';
 import {configure, processCLIArgs, run} from '@japa/runner';
 
-register('./alias_hook.js', import.meta.url);
+await import(new URL('./alias_hook.js', import.meta.url).href);
 
 const APP_ROOT = new URL('../', import.meta.url);
 

@@ -1,11 +1,11 @@
-FROM node:24-alpine AS build
+FROM node:26.15.1-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN node ace build
 
-FROM node:24-alpine
+FROM node:26.15.1-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app/build ./

@@ -1,6 +1,4 @@
-import {register} from 'node:module';
-
-register('./alias_hook.js', import.meta.url);
+await import(new URL('./alias_hook.js', import.meta.url).href);
 
 await import('reflect-metadata');
 const {Ignitor, prettyPrintError} = await import('@adonisjs/core/ignitor');
